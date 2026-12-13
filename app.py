@@ -25,16 +25,22 @@ st.markdown("""
         color: #1C2524;
         background-color: #F7F5F0;
     }
+
     .stApp {
         background-color: #F7F5F0;
     }
+
+    /* Sidebar styling */
     section[data-testid="stSidebar"] {
         background-color: #EFECE6;
         border-right: 1px solid #DFD9CE;
     }
+
     section[data-testid="stSidebar"] * {
         color: #1C2524 !important;
     }
+
+    /* Brand Header Banner */
     .brand-header {
         background-color: #1B3B36;
         padding: 2.2rem 2.5rem;
@@ -43,6 +49,7 @@ st.markdown("""
         border-left: 6px solid #C86D51;
         box-shadow: 0 4px 18px rgba(27, 59, 54, 0.08);
     }
+
     .brand-kicker {
         font-family: 'DM Sans', sans-serif;
         font-size: 0.78rem;
@@ -52,6 +59,7 @@ st.markdown("""
         color: #E3A08B;
         margin-bottom: 0.4rem;
     }
+
     .brand-title {
         font-family: 'Fraunces', serif;
         font-size: 2.15rem;
@@ -60,6 +68,7 @@ st.markdown("""
         margin: 0;
         line-height: 1.2;
     }
+
     .brand-subtitle {
         font-family: 'DM Sans', sans-serif;
         font-size: 0.98rem;
@@ -67,6 +76,8 @@ st.markdown("""
         margin-top: 0.55rem;
         margin-bottom: 0;
     }
+
+    /* Section Headers */
     .section-heading {
         font-family: 'Fraunces', serif;
         font-size: 1.35rem;
@@ -77,6 +88,8 @@ st.markdown("""
         margin-top: 1.6rem;
         margin-bottom: 1rem;
     }
+
+    /* KPI Metric Cards */
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
         border: 1px solid #E2DDD3;
@@ -85,6 +98,7 @@ st.markdown("""
         border-radius: 12px;
         box-shadow: 0 2px 10px rgba(28, 37, 36, 0.04);
     }
+
     div[data-testid="stMetric"] label {
         color: #5A6664 !important;
         font-weight: 600 !important;
@@ -92,12 +106,15 @@ st.markdown("""
         text-transform: uppercase;
         letter-spacing: 0.04em;
     }
+
     div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
         color: #1B3B36 !important;
         font-family: 'Fraunces', serif;
         font-size: 1.85rem !important;
         font-weight: 700 !important;
     }
+
+    /* Insight Callout Box */
     .insight-card {
         background-color: #FFFFFF;
         border: 1px solid #E2DDD3;
@@ -106,21 +123,26 @@ st.markdown("""
         padding: 1.1rem 1.3rem;
         margin-bottom: 1rem;
     }
+
     .insight-title {
         font-weight: 700;
         font-size: 0.95rem;
         color: #1B3B36;
         margin-bottom: 0.25rem;
     }
+
     .insight-body {
         font-size: 0.9rem;
         color: #465250;
         margin: 0;
     }
+
+    /* Tabs Styling */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         background-color: transparent;
     }
+
     .stTabs [data-baseweb="tab"] {
         background-color: #EFECE6;
         border-radius: 8px 8px 0 0;
@@ -129,11 +151,14 @@ st.markdown("""
         font-weight: 600;
         border: 1px solid #DFD9CE;
     }
+
     .stTabs [aria-selected="true"] {
         background-color: #1B3B36 !important;
         color: #FFFFFF !important;
         border-color: #1B3B36 !important;
     }
+
+    /* Dataframe container */
     div[data-testid="stDataFrame"] {
         background-color: #FFFFFF;
         border: 1px solid #E2DDD3;
@@ -177,7 +202,7 @@ def load_and_clean_data(file_source):
 
     df = raw_df.copy()
 
-    # Text cleanup
+    # Step 2: Text cleanup
     df["City"] = df["City"].astype(str).str.strip().str.title()
     df["Time_Slot"] = df["Time_Slot"].astype(str).str.strip().str.title()
     df["Status"] = df["Status"].astype(str).str.strip().str.title()
@@ -191,7 +216,7 @@ def load_and_clean_data(file_source):
     # Drop rows where Order_Amount is missing
     df = df.dropna(subset=["Order_Amount"])
 
-    # Remove extreme outliers
+    # Remove extreme outliers (Delivery_Min <= 120 mins, Order_Amount <= 10000 PKR)
     clean_df = df[(df["Delivery_Min"] <= 120) & (df["Order_Amount"] <= 10000)].copy()
 
     audit["clean_count"] = len(clean_df)
@@ -289,12 +314,14 @@ tab_visuals, tab_insights, tab_audit = st.tabs([
 ])
 
 # ---------------------------------------------------------
-# TAB 1: VISUAL PERFORMANCE ANALYTICS
+# TAB 1: VISUAL PERFORMANCE ANALYTICS (HUE CHARTS)
 # ---------------------------------------------------------
 with tab_visuals:
     st.markdown('<div class="section-heading">Categorical Distribution & SLA Breakdown</div>', unsafe_allow_html=True)
+
     c_left, c_right = st.columns(2)
 
+    # Graph A: Countplot with hue='Status'
     with c_left:
         st.markdown("**Orders per Time Slot (Categorized by Status)**")
         fig_a, ax_a = plt.subplots(figsize=(7, 4.2))
@@ -314,6 +341,7 @@ with tab_visuals:
         st.pyplot(fig_a)
         plt.close(fig_a)
 
+    # Graph B: Barplot with hue='Time_Slot'
     with c_right:
         st.markdown("**Average Delivery Time by City (Categorized by Time Slot)**")
         fig_b, ax_b = plt.subplots(figsize=(7, 4.2))
@@ -337,7 +365,9 @@ with tab_visuals:
         plt.close(fig_b)
 
     st.markdown('<div class="section-heading">Order Value vs. Delivery Latency Correlation</div>', unsafe_allow_html=True)
-    fig_c, ax_c = plt.subplots(figsize=(12, 4.5))
+
+    # Graph C: Scatterplot with hue='City'
+    fig_c, ax_c = plt.subplots(figsize=(12, 4.4))
     sns.scatterplot(
         data=filtered_df,
         x="Order_Amount",
@@ -346,65 +376,77 @@ with tab_visuals:
         palette=BRAND_PALETTE[:len(filtered_df["City"].unique())],
         s=75,
         alpha=0.85,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
         ax=ax_c
     )
-    ax_c.axhline(y=delay_threshold, linestyle="--", color="#C86D51", linewidth=1.2, label=f"Delay Threshold ({delay_threshold}m)")
-    ax_c.set_title("Order Amount (PKR) vs. Delivery Duration (Minutes)", fontsize=11, fontweight="bold", pad=12)
+    ax_c.set_title("Order Amount (PKR) vs. Delivery Time (Minutes) Across Cities", fontsize=11, fontweight="bold", pad=12)
     ax_c.set_xlabel("Order Amount (PKR)", fontsize=10, fontweight="bold")
     ax_c.set_ylabel("Delivery Time (Minutes)", fontsize=10, fontweight="bold")
     ax_c.grid(True, alpha=0.5)
-    ax_c.legend(title="City / Threshold", frameon=True, facecolor="#FFFFFF")
+    ax_c.legend(title="City", frameon=True, facecolor="#FFFFFF")
     sns.despine(ax=ax_c)
     st.pyplot(fig_c)
     plt.close(fig_c)
 
 # ---------------------------------------------------------
-# TAB 2: OPERATIONAL CONDITIONS & GROUPBY
+# TAB 2: CONDITIONS & GROUPBY INSIGHTS
 # ---------------------------------------------------------
 with tab_insights:
-    st.markdown('<div class="section-heading">SLA Condition Diagnostics</div>', unsafe_allow_html=True)
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown(f"""
-        <div class="insight-card">
-            <div class="insight-title">Fast & Budget-Friendly Orders: {len(fast_budget_orders)}</div>
-            <p class="insight-body">Orders delivered in 35 minutes or less with an order value under PKR {budget_threshold:,}.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c2:
-        st.markdown(f"""
-        <div class="insight-card">
-            <div class="insight-title">Slow Delivered Orders: {len(slow_delivered)}</div>
-            <p class="insight-body">Completed deliveries exceeding the {delay_threshold}-minute SLA threshold.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    st.markdown('<div class="section-heading">Segment Diagnostics (User & Operations)</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="section-heading">Regional & Time-Slot Performance Matrix</div>', unsafe_allow_html=True)
-    grouped_df = (
-        filtered_df.groupby(["City", "Time_Slot"], as_index=False)
-        .agg(
-            Total_Orders=("Order_ID", "count"),
-            Avg_Delivery_Min=("Delivery_Min", "mean"),
-            Avg_Order_Amount=("Order_Amount", "mean")
-        )
-        .round({"Avg_Delivery_Min": 1, "Avg_Order_Amount": 0})
+    cond_col1, cond_col2 = st.columns(2)
+    with cond_col1:
+        st.markdown(f"""
+        <div class="insight-card">
+            <div class="insight-title">Company Delay Check: Slow Delivered Orders (&gt; {delay_threshold} mins)</div>
+            <p class="insight-body">Identified <strong>{len(slow_delivered)}</strong> completed deliveries that exceeded the {delay_threshold}-minute SLA window.</p>
+        </div>
+        """, unsafe_allow_html=True)
+        with st.expander("View Slow Delivered Orders Table"):
+            st.dataframe(slow_delivered, use_container_width=True)
+
+    with cond_col2:
+        st.markdown(f"""
+        <div class="insight-card">
+            <div class="insight-title">User Value Segment: Fast & Budget Orders (&le; 35 mins &amp; &lt; PKR {budget_threshold})</div>
+            <p class="insight-body">Identified <strong>{len(fast_budget_orders)}</strong> high-efficiency orders meeting both speed and affordability criteria.</p>
+        </div>
+        """, unsafe_allow_html=True)
+        with st.expander("View Fast & Budget-Friendly Orders Table"):
+            st.dataframe(fast_budget_orders, use_container_width=True)
+
+    st.markdown('<div class="section-heading">GroupBy Summary: City & Time Slot Averages</div>', unsafe_allow_html=True)
+    summary = (
+        filtered_df.groupby(["City", "Time_Slot"])[["Delivery_Min", "Order_Amount"]]
+        .mean()
+        .round(1)
+        .reset_index()
+        .rename(columns={
+            "Delivery_Min": "Avg Delivery Time (Min)",
+            "Order_Amount": "Avg Order Amount (PKR)"
+        })
     )
-    st.dataframe(grouped_df, use_container_width=True, hide_index=True)
+    st.dataframe(summary, use_container_width=True, hide_index=True)
 
 # ---------------------------------------------------------
 # TAB 3: DATA HYGIENE & RAW INSPECTION
 # ---------------------------------------------------------
 with tab_audit:
-    st.markdown('<div class="section-heading">Pre-Cleaning Data Quality Audit</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-heading">Step 1 & 2: Dataset Cleaning Audit</div>', unsafe_allow_html=True)
+
     a1, a2, a3, a4 = st.columns(4)
-    a1.metric("Raw Rows", audit["raw_shape"][0])
-    a2.metric("Duplicates Removed", audit["duplicates_before"])
-    a3.metric("Total Rows Dropped", audit["removed_count"])
-    a4.metric("Clean Rows Retained", audit["clean_count"])
+    a1.metric("Raw Row Count", f"{audit['raw_shape'][0]:,}")
+    a2.metric("Raw Columns", f"{audit['raw_shape'][1]}")
+    a3.metric("Exact Duplicates Found", f"{audit['duplicates_before']:,}")
+    a4.metric("Clean Rows Retained", f"{audit['clean_count']:,}")
 
     st.markdown("**Missing Values Detected Before Cleaning**")
-    missing_df = pd.DataFrame(list(audit["missing_before"].items()), columns=["Column", "Missing_Count"])
+    missing_df = pd.DataFrame(
+        list(audit["missing_before"].items()),
+        columns=["Column Name", "Missing Count"]
+    )
     st.dataframe(missing_df, use_container_width=True, hide_index=True)
 
-    st.markdown('<div class="section-heading">Cleaned Dataset Preview</div>', unsafe_allow_html=True)
-    st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+    st.markdown("**Cleaned Dataset Preview**")
+    st.dataframe(filtered_df.head(20), use_container_width=True)
